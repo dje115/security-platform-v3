@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Security Assessment Report - {{ scan.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            line-height: 1.6;
+            color: #2c3e50;
+            background: #f8f9fa;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .report-meta {
+            background: #f8f9fa;
+            padding: 25px 40px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .meta-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .meta-label {
+            font-size: 0.85em;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .meta-value {
+            font-size: 1.05em;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .executive-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px;
+            border-radius: 10px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .executive-summary h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+        
+        .executive-summary p {
+            font-size: 1.05em;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+        
+        .risk-score {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .metrics-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 35px 0;
+        }
+        
+        .metric-card {
+            flex: 1;
+            min-width: 180px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-left: 4px solid #667eea;
+        }
+        
+        .metric-number {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .metric-label {
+            font-size: 0.95em;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .risk-level {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9em;
+        }
+        
+        .risk-critical { background: #dc3545; color: white; }
+        .risk-high { background: #fd7e14; color: white; }
+        .risk-medium { background: #ffc107; color: #212529; }
+        .risk-low { background: #28a745; color: white; }
+        
+        .section {
+            margin-bottom: 35px;
+        }
+        
+        .section h2 {
+            font-size: 1.6em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #667eea;
+            font-weight: 400;
+        }
+        
+        .section h3 {
+            font-size: 1.2em;
+            color: #495057;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .findings-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .finding-card {
+            flex: 1;
+            min-width: 280px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .finding-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+        
+        .finding-description {
+            color: #6c757d;
+            line-height: 1.5;
+        }
+        
+        .recommendations {
+            background: #e8f5e8;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+        }
+        
+        .recommendations h3 {
+            color: #155724;
+            margin-bottom: 15px;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendations li {
+            padding: 8px 0;
+            border-bottom: 1px solid #c3e6cb;
+            position: relative;
+            padding-left: 25px;
+        }
+        
+        .recommendations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+        
+        .priority-high {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+        }
+        
+        .priority-medium {
+            background: #d1ecf1;
+            border-left-color: #17a2b8;
+        }
+        
+        .priority-low {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+        
+        .footer p {
+            margin-bottom: 8px;
+        }
+        
+        .footer .generated {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+        
+        .progress-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            width: {{ (scan.risk_score / 10) * 100 }}%;
+        }
+        
+        .chart-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            color: #6c757d;
+            margin: 20px 0;
+        }
+        
+        .chart-placeholder h4 {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        
+        @media print {
+            body { background: white; }
+            .container { box-shadow: none; }
+        }
+        
+        @media (max-width: 768px) {
+            .header { padding: 20px; }
+            .content { padding: 20px; }
+            .meta-grid { flex-direction: column; }
+            .metrics-section { flex-direction: column; }
+            .findings-grid { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Executive Security Assessment</h1>
+            <div class="subtitle">Comprehensive Security Posture Review</div>
+        </div>
+        
+        <!-- Report Metadata -->
+        <div class="report-meta">
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <div class="meta-label">Assessment Target</div>
+                    <div class="meta-value">{{ scan.target }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Assessment Type</div>
+                    <div class="meta-value">{{ scan.scan_type|title }} Security Scan</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Assessment Date</div>
+                    <div class="meta-value">{{ scan.created_at|strftime('%B %d, %Y') }}</div>
+                </div>
+                <div class="meta-item">
+                    <div class="meta-label">Report Generated</div>
+                    <div class="meta-value">{{ generated_at|strftime('%B %d, %Y at %I:%M %p') }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Executive Summary -->
+            <div class="executive-summary">
+                <h2>Executive Summary</h2>
+                <p>This security assessment provides a comprehensive evaluation of the security posture for <strong>{{ scan.target }}</strong>. The assessment was conducted using advanced security scanning techniques to identify potential vulnerabilities and security risks.</p>
+                
+                <p>The assessment discovered <strong>{{ scan.devices_found }}</strong> active devices and identified <strong>{{ scan.vulnerabilities_found }}</strong> potential security vulnerabilities. Based on our analysis, the overall security risk level is:</p>
+                
+                <div class="risk-score">
+                    {% if scan.risk_score >= 8 %}
+                        CRITICAL ({{ scan.risk_score }}/10)
+                    {% elif scan.risk_score >= 6 %}
+                        HIGH ({{ scan.risk_score }}/10)
+                    {% elif scan.risk_score >= 4 %}
+                        MEDIUM ({{ scan.risk_score }}/10)
+                    {% else %}
+                        LOW ({{ scan.risk_score }}/10)
+                    {% endif %}
+                </div>
+                
+                <p>This report provides strategic recommendations to address identified risks and improve the overall security posture of your organization.</p>
+            </div>
+            
+            <!-- Key Metrics -->
+            <div class="metrics-section">
+                <div class="metric-card">
+                    <div class="metric-number">{{ scan.devices_found }}</div>
+                    <div class="metric-label">Devices Discovered</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-number">{{ scan.vulnerabilities_found }}</div>
+                    <div class="metric-label">Vulnerabilities Found</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-number">{{ scan.risk_score }}/10</div>
+                    <div class="metric-label">Risk Score</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-number">
+                        {% if scan.risk_score >= 8 %}
+                            <span class="risk-level risk-critical">Critical</span>
+                        {% elif scan.risk_score >= 6 %}
+                            <span class="risk-level risk-high">High</span>
+                        {% elif scan.risk_score >= 4 %}
+                            <span class="risk-level risk-medium">Medium</span>
+                        {% else %}
+                            <span class="risk-level risk-low">Low</span>
+                        {% endif %}
+                    </div>
+                    <div class="metric-label">Risk Level</div>
+                </div>
+            </div>
+            
+            <!-- Risk Assessment -->
+            <div class="section">
+                <h2>Risk Assessment</h2>
+                <div class="progress-section">
+                    <h3>Overall Risk Score: {{ scan.risk_score }}/10</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p style="margin-top: 15px; color: #6c757d;">
+                        {% if scan.risk_score >= 8 %}
+                            Critical risk level requiring immediate attention and remediation efforts.
+                        {% elif scan.risk_score >= 6 %}
+                            High risk level that should be addressed as a priority.
+                        {% elif scan.risk_score >= 4 %}
+                            Moderate risk level that warrants attention in the next security review cycle.
+                        {% else %}
+                            Low risk level with good overall security controls in place.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Visual Charts Placeholder -->
+            <div class="section">
+                <h2>Security Analysis</h2>
+                <div class="findings-grid">
+                    <div class="chart-placeholder">
+                        <h4>Risk Distribution</h4>
+                        <p>Risk Level: {% if scan.risk_score >= 8 %}Critical{% elif scan.risk_score >= 6 %}High{% elif scan.risk_score >= 4 %}Medium{% else %}Low{% endif %}</p>
+                    </div>
+                    <div class="chart-placeholder">
+                        <h4>Security Posture</h4>
+                        <p>{{ scan.devices_found }} Devices • {{ scan.vulnerabilities_found }} Vulnerabilities • {{ scan.risk_score }}/10 Risk Score</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Key Findings -->
+            <div class="section">
+                <h2>Key Security Findings</h2>
+                <div class="findings-grid">
+                    <div class="finding-card">
+                        <div class="finding-title">Network Discovery</div>
+                        <div class="finding-description">
+                            The assessment identified {{ scan.devices_found }} active devices on the target network. 
+                            {% if scan.devices_found > 0 %}
+                                This provides a comprehensive view of the network infrastructure and potential attack surface.
+                            {% else %}
+                                No active devices were discovered during the assessment period.
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card">
+                        <div class="finding-title">Vulnerability Assessment</div>
+                        <div class="finding-description">
+                            {% if scan.vulnerabilities_found > 0 %}
+                                {{ scan.vulnerabilities_found }} potential security vulnerabilities were identified during the assessment. 
+                                These vulnerabilities represent potential entry points for malicious actors and should be addressed promptly.
+                            {% else %}
+                                No critical vulnerabilities were identified during this assessment. 
+                                This indicates a relatively secure configuration, though regular monitoring is recommended.
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card">
+                        <div class="finding-title">Risk Assessment</div>
+                        <div class="finding-description">
+                            The overall risk score of {{ scan.risk_score }}/10 indicates a 
+                            {% if scan.risk_score >= 8 %}
+                                critical security posture that requires immediate attention and remediation efforts.
+                            {% elif scan.risk_score >= 6 %}
+                                high-risk security posture that should be addressed as a priority.
+                            {% elif scan.risk_score >= 4 %}
+                                moderate risk level that warrants attention in the next security review cycle.
+                            {% else %}
+                                low-risk security posture with good overall security controls in place.
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Business Impact -->
+            <div class="section">
+                <h2>Business Impact Assessment</h2>
+                <p>The security findings from this assessment have the following potential business implications:</p>
+                
+                <div class="findings-grid">
+                    <div class="finding-card priority-{% if scan.risk_score >= 6 %}high{% else %}medium{% endif %}">
+                        <div class="finding-title">Operational Risk</div>
+                        <div class="finding-description">
+                            {% if scan.risk_score >= 6 %}
+                                High-risk vulnerabilities could lead to service disruption, data breaches, and operational downtime. 
+                                Immediate remediation is recommended to prevent potential business impact.
+                            {% elif scan.risk_score >= 4 %}
+                                Moderate risk levels suggest potential for limited operational impact. 
+                                Proactive measures should be implemented to prevent escalation.
+                            {% else %}
+                                Low risk levels indicate minimal operational impact potential. 
+                                Current security measures appear adequate for normal operations.
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card priority-{% if scan.risk_score >= 6 %}high{% else %}medium{% endif %}">
+                        <div class="finding-title">Compliance & Regulatory</div>
+                        <div class="finding-description">
+                            Security vulnerabilities may impact regulatory compliance requirements. 
+                            Organizations should ensure remediation efforts align with applicable compliance frameworks 
+                            (GDPR, HIPAA, SOX, PCI-DSS) and industry standards.
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card priority-medium">
+                        <div class="finding-title">Reputation & Trust</div>
+                        <div class="finding-description">
+                            Security incidents can significantly impact customer trust and organizational reputation. 
+                            Proactive security measures demonstrate commitment to protecting stakeholder interests 
+                            and maintaining business continuity.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Strategic Recommendations -->
+            <div class="section">
+                <h2>Strategic Recommendations</h2>
+                <div class="recommendations">
+                    <h3>Immediate Actions (0-30 days)</h3>
+                    <ul>
+                        {% if scan.risk_score >= 6 %}
+                        <li>Conduct emergency security review and implement immediate protective measures</li>
+                        <li>Prioritize remediation of high-risk vulnerabilities identified in the assessment</li>
+                        <li>Implement enhanced monitoring and incident response procedures</li>
+                        {% else %}
+                        <li>Review and validate current security controls and monitoring systems</li>
+                        <li>Implement regular security assessment schedule for ongoing monitoring</li>
+                        {% endif %}
+                        <li>Establish clear communication channels for security incident reporting</li>
+                    </ul>
+                    
+                    <h3>Short-term Initiatives (1-3 months)</h3>
+                    <ul>
+                        <li>Develop comprehensive vulnerability management program with defined SLAs</li>
+                        <li>Implement security awareness training for all staff members</li>
+                        <li>Establish regular security assessment and penetration testing schedule</li>
+                        <li>Review and update security policies and procedures</li>
+                    </ul>
+                    
+                    <h3>Long-term Strategic Goals (3-12 months)</h3>
+                    <ul>
+                        <li>Implement comprehensive security governance framework</li>
+                        <li>Establish continuous security monitoring and threat intelligence capabilities</li>
+                        <li>Develop business continuity and disaster recovery plans</li>
+                        <li>Create security metrics and reporting dashboard for executive oversight</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Next Steps -->
+            <div class="section">
+                <h2>Next Steps</h2>
+                <p>To address the findings from this security assessment, we recommend the following approach:</p>
+                
+                <div class="findings-grid">
+                    <div class="finding-card">
+                        <div class="finding-title">1. Technical Review</div>
+                        <div class="finding-description">
+                            Engage with technical teams to review detailed findings and develop specific remediation plans 
+                            for each identified vulnerability. Technical reports provide comprehensive details for implementation.
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card">
+                        <div class="finding-title">2. Resource Allocation</div>
+                        <div class="finding-description">
+                            Allocate appropriate resources (personnel, budget, timeline) to address security findings 
+                            based on risk priority and business impact assessment.
+                        </div>
+                    </div>
+                    
+                    <div class="finding-card">
+                        <div class="finding-title">3. Progress Monitoring</div>
+                        <div class="finding-description">
+                            Establish regular progress reviews and reporting mechanisms to track remediation efforts 
+                            and ensure timely completion of security improvements.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if custom_notes %}
+            <div class="section">
+                <h2>Additional Notes</h2>
+                <div class="finding-card">
+                    <div class="finding-description">{{ custom_notes }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Security Assessment Report</strong></p>
+            <p>Generated by Security Platform v2.0</p>
+            <p class="generated">Report generated on {{ generated_at|strftime('%B %d, %Y at %I:%M %p') }}</p>
+        </div>
+    </div>
+</body>
+</html>

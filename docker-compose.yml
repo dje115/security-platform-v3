@@ -1,0 +1,195 @@
+version: '3.8'
+
+services:
+  # Main API Backend
+  security-api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: security-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://security:security123@security-db:5432/security_platform
+      - REDIS_URL=redis://redis-cache:6379
+      - SERVICE_TOKEN=service-token-123
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - security-db
+      - redis-cache
+    volumes:
+      - ./data/scans:/app/data/scans
+      - ./data/reports:/app/data/reports
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # React Frontend
+  security-frontend:
+    build:
+      context: ./services/frontend
+      dockerfile: Dockerfile
+    container_name: security-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Network Scanner Service
+  network-scanner:
+    build:
+      context: ./services/network-scanner
+      dockerfile: Dockerfile
+    container_name: network-scanner
+    privileged: true
+    ports:
+      - "8001:8001"
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Web Scanner Service
+  web-scanner:
+    build:
+      context: ./services/web-scanner
+      dockerfile: Dockerfile
+    container_name: web-scanner
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # WordPress Scanner Service
+  wordpress-scanner:
+    build:
+      context: ./services/wordpress-scanner
+      dockerfile: Dockerfile
+    container_name: wordpress-scanner
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # AI Advisor Service
+  ai-advisor:
+    build:
+      context: ./services/ai-advisor
+      dockerfile: Dockerfile
+    container_name: ai-advisor
+    environment:
+      - API_URL=http://security-api:8000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # CVE Intelligence Service
+  cve-intelligence:
+    build:
+      context: ./services/cve-intelligence
+      dockerfile: Dockerfile
+    container_name: cve-intelligence
+    environment:
+      - API_URL=http://security-api:8000
+      - DATABASE_URL=postgresql://security:security123@security-db:5432/security_platform
+    depends_on:
+      - security-api
+      - security-db
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Report Generator Service
+  report-generator:
+    build:
+      context: ./services/report-generator
+      dockerfile: Dockerfile
+    container_name: report-generator
+    environment:
+      - API_URL=http://security-api:8000
+      - SERVICE_TOKEN=service-token-123
+    depends_on:
+      - security-api
+    volumes:
+      - ./data/reports:/app/reports
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # BlackArch Penetration Testing Service
+  blackarch-scanner:
+    build:
+      context: ./services/blackarch-scanner
+      dockerfile: Dockerfile
+    container_name: blackarch-scanner
+    ports:
+      - "8008:8001"
+    environment:
+      - API_BASE_URL=http://security-api:8000
+    depends_on:
+      - security-api
+      - redis-cache
+    volumes:
+      - ./data/scans:/app/data/scans
+      - ./data/reports:/app/data/reports
+      - ./data/blackarch:/app/data/tools
+    privileged: true  # Required for some security tools
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  security-db:
+    image: postgres:15-alpine
+    container_name: security-db
+    environment:
+      - POSTGRES_DB=security_platform
+      - POSTGRES_USER=security
+      - POSTGRES_PASSWORD=security123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Redis Cache
+  redis-cache:
+    image: redis:7-alpine
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - security-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  security-network:
+    driver: bridge

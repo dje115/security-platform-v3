@@ -1,0 +1,165 @@
+version: '3.8'
+
+services:
+  # Main API Backend
+  security-api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: security-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://security:security123@security-db:5432/security_platform
+      - REDIS_URL=redis://redis-cache:6379
+      - SERVICE_TOKEN=service-token-123
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - security-db
+      - redis-cache
+    volumes:
+      - ./data/scans:/app/data/scans
+      - ./data/reports:/app/data/reports
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # React Frontend
+  security-frontend:
+    build:
+      context: ./services/frontend
+      dockerfile: Dockerfile
+    container_name: security-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Network Scanner Service - WSL2 Optimized
+  network-scanner:
+    build:
+      context: ./services/network-scanner
+      dockerfile: Dockerfile
+    container_name: network-scanner
+    privileged: true
+    network_mode: host  # WSL2 allows host networking
+    environment:
+      - API_URL=http://localhost:8000
+    depends_on:
+      - security-api
+    restart: unless-stopped
+    # WSL2 specific optimizations
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Web Scanner Service
+  web-scanner:
+    build:
+      context: ./services/web-scanner
+      dockerfile: Dockerfile
+    container_name: web-scanner
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # WordPress Scanner Service
+  wordpress-scanner:
+    build:
+      context: ./services/wordpress-scanner
+      dockerfile: Dockerfile
+    container_name: wordpress-scanner
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # AI Advisor Service
+  ai-advisor:
+    build:
+      context: ./services/ai-advisor
+      dockerfile: Dockerfile
+    container_name: ai-advisor
+    environment:
+      - API_URL=http://security-api:8000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # CVE Intelligence Service
+  cve-intelligence:
+    build:
+      context: ./services/cve-intelligence
+      dockerfile: Dockerfile
+    container_name: cve-intelligence
+    environment:
+      - API_URL=http://security-api:8000
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Report Generator Service
+  report-generator:
+    build:
+      context: ./services/report-generator
+      dockerfile: Dockerfile
+    container_name: report-generator
+    environment:
+      - API_URL=http://security-api:8000
+      - SERVICE_TOKEN=service-token-123
+    depends_on:
+      - security-api
+    networks:
+      - security-network
+    volumes:
+      - ./data/reports:/app/data/reports
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  security-db:
+    image: postgres:15
+    container_name: security-db
+    environment:
+      - POSTGRES_DB=security_platform
+      - POSTGRES_USER=security
+      - POSTGRES_PASSWORD=security123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - security-network
+    restart: unless-stopped
+
+  # Redis Cache
+  redis-cache:
+    image: redis:7-alpine
+    container_name: redis-cache
+    networks:
+      - security-network
+    restart: unless-stopped
+
+networks:
+  security-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+
